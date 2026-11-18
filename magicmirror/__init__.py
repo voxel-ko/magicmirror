@@ -9,7 +9,8 @@ def create_app(app_config=None):
     app = Flask(__name__)
 
     config.init(app.root_path)
-    app.config.update(app_config)
+    if app_config:
+        app.config.update(app_config)
 
     if app.testing:
         calendar = calendar_data.create_test_calendar()

@@ -97,7 +97,8 @@ def test_api_upcoming_events(client):
     response = client.get("/api/upcoming_events")
     assert response.status_code == 200
 
-    # Basketball Check (?)
+    # Basketball Check
+    assert "Basketball" in response.text
 
     # Work Check
     assert "Work" in response.text
