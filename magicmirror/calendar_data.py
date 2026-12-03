@@ -1,7 +1,8 @@
+import datetime
 import json
 import logging
 import time
-from datetime import date, timedelta
+from datetime import datetime, date, timedelta
 from functools import lru_cache
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -39,6 +40,21 @@ def read_calendar(root_path, ttl_hash=None):
             continue
 
     return combined_calendar
+
+def create_test_calendar():
+    test_calendar = Calendar()
+    now = datetime.now()
+
+    for offset, event_name in {-2: "Birthday", 0: "Basketball Game", 2: "Work"}.items():
+        date = now + timedelta(offset)
+
+        test_event = Event()
+        test_event.name = event_name
+        test_event.begin = date
+
+        test_calendar.events.add(test_event)
+
+    return test_calendar
 
 def events_around_date(search_events: set[ics.Event], start_range: int = 1, end_range: int = 1):
     """

@@ -1,16 +1,16 @@
 import json
 from datetime import datetime, timedelta
+import re
 
 import pytest
 
 from magicmirror import create_app
 from magicmirror.config import config
-
+from magicmirror.calendar_data import create_test_calendar
 
 @pytest.fixture()
 def app():
-    app = create_app()
-    app.config.update({
+    app = create_app({
         "TESTING": True,
     })
 
@@ -69,15 +69,36 @@ def test_api_week_days(client):
 def test_api_week_events(client):
     response = client.get("/api/week_events")
     assert response.status_code == 200
-    print(response.text)
+    event_data = json.loads(response.text)
 
-    #how would you test this without a calendar
-    #assert False
+    assert len(event_data) == 3
+
+    test_calendar = create_test_calendar()
+
+    expected_events = list(test_calendar.events)
+    expected_events = sorted(expected_events, key=lambda event: event.begin)
+    expected_events = [event.name for event in expected_events]
+
+    returned_events = list(event_data.values())
+    returned_events = returned_events[::-1]
+
+    for i, returned_event in enumerate(returned_events):
+        match = re.match("<p >&bull;&nbsp;(?P<event_name>.*?)</p>", returned_event)
+        assert match, (
+            f"Could not find 'event_name' in returned_event: {returned_event}"
+        )
+
+        event_name = match.group("event_name")
+        assert expected_events[i] == event_name, (
+            f"event_name '{event_name}' does not match expected_event[{i}] '{event_name}'"
+        )
 
 def test_api_upcoming_events(client):
     response = client.get("/api/upcoming_events")
     assert response.status_code == 200
-    print(response.text)
 
-    #how would you test this without a calendar
-    #assert False
+    # Basketball Check
+    assert "Basketball" in response.text
+
+    # Work Check
+    assert "Work" in response.text
