@@ -2,16 +2,36 @@
 
 Clone the repo
 
+``` bash
+git clone https://github.com/voxel-ko/magicmirror.git
 ```
-$ pip install -r requirements.txt
-$ flask --app magicmirror run
+
+Change into the newly created `magicmirror` directory
+
+``` bash
+cd magicmirror
+```
+
+Create a python virtual environment and install dependencies
+
+``` bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+npm run build
+```
+
+# Running the mirror program
+
+``` bash
+npm run start
 ```
 
 # Configuration
 
-To recreate the default config.json file, run:
-```
-$ python3 magicmirror/config.py
+To create the default config.json file, run:
+``` bash
+python3 magicmirror/config.py
 ```
 
 ## Calendar Events
@@ -37,4 +57,3 @@ speed_unit:
 temperature_unit:
 - celsius
 - fahrenheit
-
