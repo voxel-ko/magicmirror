@@ -43,7 +43,8 @@ def read_calendar(root_path, ttl_hash=None):
 
 def create_test_calendar():
     test_calendar = Calendar()
-    now = datetime.now()
+    timezone = ZoneInfo(config.config.timezone)
+    now = datetime.now(timezone)
 
     for offset, event_name in {-2: "Birthday", 0: "Basketball Game", 2: "Work"}.items():
         date = now + timedelta(offset)
@@ -120,8 +121,9 @@ def upcoming_events(search_events: set[ics.Event], end_range: int = 1, max_event
 
     timezone = ZoneInfo(config.config.timezone)
 
-    today = arrow.now(tz=timezone)
-    end_date = today.shift(days=end_range)
+    now = arrow.now(tz=timezone)
+    end_date = now.shift(days=end_range)
+    today_date = now.floor("day")
 
     event_count = 0
     for event in sorted(search_events):
@@ -130,8 +132,9 @@ def upcoming_events(search_events: set[ics.Event], end_range: int = 1, max_event
         begin_time = event.begin.to(tz=timezone)
         end_time = event.end.to(tz=timezone)
 
-        starting = begin_time.is_between(today, end_date)
-        ending = end_time.is_between(today, end_date) and not starting
+        # "[]" includes the args when checking if time is between, similar to <=
+        starting = begin_time.is_between(today_date, end_date, "[]")
+        ending = end_time.is_between(now, end_date, "[]") and not starting
         if starting or ending:
             time_string = f"starts {begin_time.humanize()}" if starting else f"ends {end_time.humanize()}"
 
