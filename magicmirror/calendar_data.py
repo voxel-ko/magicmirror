@@ -133,7 +133,7 @@ def upcoming_events(search_events: set[ics.Event], end_range: int = 1, max_event
         end_time = event.end.to(tz=timezone)
 
         # "[]" includes the args when checking if time is between, similar to <=
-        starting = begin_time.is_between(today_date, end_date, "[]")
+        starting = begin_time.is_between(today_date, end_date, "(]")
         ending = end_time.is_between(now, end_date, "[]") and not starting
         if starting or ending:
             time_string = f"starts {begin_time.humanize()}" if starting else f"ends {end_time.humanize()}"
